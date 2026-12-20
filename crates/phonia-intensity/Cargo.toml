@@ -1,0 +1,17 @@
+[package]
+name = "phonia-intensity"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Praat-compatible intensity contours in dB from a Kaiser-windowed squared signal"
+documentation = "https://docs.rs/phonia-intensity"
+readme = "README.md"
+keywords = ["intensity", "praat", "phonetics", "speech", "audio"]
+categories = ["multimedia::audio", "science"]
+
+[dependencies]
+phonia-audio = { workspace = true }
+phonia-dsp = { workspace = true }

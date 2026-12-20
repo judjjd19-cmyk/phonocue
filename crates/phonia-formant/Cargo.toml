@@ -1,0 +1,17 @@
+[package]
+name = "phonia-formant"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Praat-compatible formant analysis: Burg LPC, polynomial roots to frequency and bandwidth, optional Viterbi tracking"
+documentation = "https://docs.rs/phonia-formant"
+readme = "README.md"
+keywords = ["formant", "lpc", "praat", "phonetics", "speech"]
+categories = ["multimedia::audio", "science"]
+
+[dependencies]
+phonia-audio = { workspace = true }
+phonia-dsp = { workspace = true }

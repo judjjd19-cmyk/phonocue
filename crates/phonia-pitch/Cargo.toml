@@ -1,0 +1,17 @@
+[package]
+name = "phonia-pitch"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Praat-compatible pitch tracking: autocorrelation and cross-correlation candidates with a Viterbi path finder"
+documentation = "https://docs.rs/phonia-pitch"
+readme = "README.md"
+keywords = ["pitch", "f0", "praat", "phonetics", "speech"]
+categories = ["multimedia::audio", "science"]
+
+[dependencies]
+phonia-audio = { workspace = true }
+phonia-dsp = { workspace = true }

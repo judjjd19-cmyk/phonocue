@@ -1,0 +1,16 @@
+[package]
+name = "phonia-dsp"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Analysis windows, cached FFT plans, absolute-time frame grids and sinc interpolation for speech analysis"
+documentation = "https://docs.rs/phonia-dsp"
+readme = "README.md"
+keywords = ["dsp", "fft", "window", "interpolation", "phonetics"]
+categories = ["multimedia::audio", "science"]
+
+[dependencies]
+realfft = { workspace = true }
