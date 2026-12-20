@@ -1,7 +1,7 @@
 <script lang="ts">
   import LandingPage from '$lib/landing/LandingPage.svelte';
 
-  const title = 'Phonia with AI — audio labeling and review';
+  const title = 'PhonoCue — audio labeling and review';
   const description =
     "Phonia records, annotates, and measures speech, in the browser or as a desktop app. Pitch, formant, intensity, and harmonicity analysis are checked against Praat under matched settings. Free and open source.";
 </script>
@@ -24,11 +24,11 @@
     {
       "@context": "https://schema.org",
       "@type": "AboutPage",
-      "name": "Phonia with AI — audio labeling and review",
+      "name": "PhonoCue — audio labeling and review",
       "description": "Phonia records, annotates, and measures speech, in the browser or as a desktop app. Pitch, formant, intensity, and harmonicity analysis are checked against Praat under matched settings. Free and open source.",
       "mainEntity": {
         "@type": "SoftwareApplication",
-        "name": "Phonia with AI",
+        "name": "PhonoCue",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web, Windows, macOS, Linux",
         "offers": {

@@ -1,4 +1,4 @@
-# Phonia with AI
+# PhonoCue
 
 [English](README.md) · **한국어**
 
