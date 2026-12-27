@@ -82,6 +82,10 @@
   let page = $state(0);
   const count = $derived(counts(rows));
   const remaining = $derived(count.pending + count.deferred);
+  const total = $derived(rows.length);
+  const decided = $derived(count.approved + count.rejected);
+  const approvalRate = $derived(decided ? Math.round((count.approved / decided) * 100) : null);
+  const progressPct = $derived(total ? Math.round((decided / total) * 100) : 0);
   const training = $derived(trainingPreflight(approvedRecord(rows, fileName, audio.duration), remaining === 0));
   let trainingOpen = $state(false);
   function saveTraining() {
@@ -336,6 +340,9 @@
           throw Error();
         rows = saved;
         if (rows.length && !count.pending) filter = count.deferred ? 'deferred' : 'approved';
+        // Agent proposals are the main workflow: surface the desk on load
+        // whenever undecided proposals are waiting.
+        if (count.pending + count.deferred > 0) opened = true;
       }
     } catch {
       locked = true;
@@ -487,6 +494,31 @@
       problem = String(e);
     }
   }
+  // Keyboard-first review: A approve, X reject, D defer, J/K next/previous,
+  // L listen. These letters are unbound in both key modes (editor uses
+  // Space/0/F/I/W/E/Escape, tier pane uses S/M/Enter/Tab), and the handler
+  // ignores typing contexts and modified chords.
+  function reviewKeys(event: KeyboardEvent) {
+    if (!opened || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' || target.isContentEditable)) return;
+    if (!current || locked) return;
+    const needsReview = current.status === 'pending' || current.status === 'deferred';
+    switch (event.key.toLowerCase()) {
+      case 'a': if (needsReview) { event.preventDefault(); decide('approved'); } break;
+      case 'x': if (needsReview) { event.preventDefault(); decide('rejected'); } break;
+      case 'd': if (needsReview) { event.preventDefault(); decide('deferred'); } break;
+      case 'j':
+        if (position < visible.length - 1) { event.preventDefault(); show(visible[position + 1]); }
+        break;
+      case 'k':
+        if (position > 0) { event.preventDefault(); show(visible[position - 1]); }
+        break;
+      case 'l': event.preventDefault(); listen(current); break;
+    }
+  }
+
   function listen(r: Pick<Review, 'kind' | 'start' | 'end'>) {
     const pad = r.kind === 'point' ? 0.4 : 0;
     play(Math.max(0, r.start - pad), Math.min(audio.duration, r.end + pad));
@@ -792,8 +824,15 @@
   data-testid="review-toggle"
   onclick={() => (opened = !opened)}
 >
-  AI 검수{#if unread}<b>●</b>{/if}{#if remaining}<b>{remaining}</b>{/if}
+  <span class="entry-dot" class:on={connection === 'on'} aria-hidden="true"></span>
+  {$t('AI review')}{#if unread}<b>●</b>{/if}
+  {#if total}
+    <span class="entry-progress" data-testid="review-entry-progress">{decided}/{total}{#if remaining} · {$t('remaining')} {remaining}{/if}</span>
+  {:else}
+    <span class="entry-progress" data-testid="review-entry-empty">{$t('No proposals')}</span>
+  {/if}
 </button>
+<svelte:window onkeydown={reviewKeys} />
 {#if opened}
   <aside class="review-desk" aria-label="보컬 검수" data-testid="review-desk">
     <header>
@@ -846,6 +885,20 @@
         <span class="request-summary">{queued.question ?? titleFor(queued)}</span>
       </button>
     {/if}
+    <section class="progress" data-testid="review-progress" aria-label={$t('Review progress')}>
+      <div class="progress-line">
+        <span>{$t('Proposals')} <b>{total}</b></span>
+        <span>{$t('Approved')} <b>{count.approved}</b></span>
+        <span>{$t('Rejected')} <b>{count.rejected}</b></span>
+        <span>{$t('Deferred')} <b>{count.deferred}</b></span>
+        <span>{$t('remaining')} <b>{remaining}</b></span>
+        {#if approvalRate !== null}<span>{$t('Approval rate')} <b>{approvalRate}%</b></span>{/if}
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPct}>
+        <div class="progress-fill" style="width: {progressPct}%"></div>
+      </div>
+      {#if !total}<p class="caption">{$t('No proposals yet. Connect MCP or run Find candidates.')}</p>{/if}
+    </section>
     <div class="counts" class:showCounts={panel === 'list'}>
       {#each states as state}
         <button
@@ -1105,6 +1158,10 @@
         </div>{/if}
 
       {#if current && (filter === 'pending' || filter === 'deferred')}
+        <p class="caption key-hints" data-testid="review-key-hints">
+          <kbd>A</kbd> {$t('Approve')} · <kbd>X</kbd> {$t('Reject')} · <kbd>D</kbd> {$t('Defer')} ·
+          <kbd>J</kbd>/<kbd>K</kbd> {$t('Next/previous')} · <kbd>L</kbd> {$t('Listen')}
+        </p>
         <div class="actions" role="group" aria-label="사람 검수 결과">
           <button disabled={locked} data-testid="review-reject" onclick={() => decide('rejected')}
             >반려</button
@@ -1197,6 +1254,56 @@
     margin-left: 0.4rem;
     color: var(--accent);
   }
+  .entry-dot {
+    display: inline-block;
+    width: 0.5rem; height: 0.5rem;
+    border-radius: 50%;
+    background: var(--muted);
+    margin-right: 0.35rem;
+    vertical-align: baseline;
+  }
+  .entry-dot.on { background: var(--accent); }
+  .entry-progress {
+    margin-left: 0.4rem;
+    color: var(--muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress {
+    margin: 0.5rem 0.7rem 0;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .progress-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.7rem;
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-line b { color: var(--text); }
+  .progress-track {
+    height: 0.35rem;
+    border-radius: 999px;
+    background: var(--panel-soft);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+  .key-hints { margin: 0 0 0.35rem; }
+  .key-hints kbd {
+    font: inherit;
+    border: 1px solid var(--chrome-strong);
+    border-bottom-width: 2px;
+    border-radius: 0.25rem;
+    padding: 0 0.28rem;
+    background: var(--panel);
+  }
+
   .review-desk {
     position: absolute;
     z-index: 90;
