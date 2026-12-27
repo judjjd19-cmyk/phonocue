@@ -2,7 +2,9 @@
 
 **English** · [한국어](README.ko.md)
 
-A lightweight audio-labeling workspace where people edit phoneme boundaries and review AI suggestions without giving up control of their annotations.
+**Label audio with an AI agent.** The agent proposes phoneme boundaries and label edits over MCP; you listen, compare, and approve, edit, or reject each draft. Drafts never overwrite your labels — the human keeps control, the agent does the tedious first pass.
+
+Built for singing-voice datasets (DiffSinger-style phoneme labels), where boundary labeling is the slowest part of preparing training data.
 
 Built on [Phonia by mkpoli and contributors](https://github.com/mkpoli/phonia).
 
