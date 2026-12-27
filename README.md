@@ -8,6 +8,8 @@ Built for singing-voice datasets (DiffSinger-style phoneme labels), where bounda
 
 Built on [Phonia by mkpoli and contributors](https://github.com/mkpoli/phonia).
 
+![PhonoCue editor with waveform, spectrogram, and phoneme label tier](apps/web/e2e/screenshots/tiers-light.png)
+
 ## Features
 
 - **Faster boundary editing.** Move phoneme boundaries by dragging or nudging them in 5 ms steps. Shift-drag pans the shared timeline without moving labels. The label lanes and spectrogram stay aligned while panning and zooming.

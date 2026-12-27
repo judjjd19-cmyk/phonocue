@@ -8,6 +8,8 @@ DiffSinger 같은 노래 합성 학습 데이터를 만들 때 가장 오래 걸
 
 [mkpoli와 기여자들의 Phonia](https://github.com/mkpoli/phonia)를 바탕으로 만들었어.
 
+![파형, 스펙트로그램, 음소 라벨 층이 보이는 PhonoCue 에디터](apps/web/e2e/screenshots/tiers-light.png)
+
 ## 주요 기능
 
 - **빠른 음소 경계 편집.** 경계를 드래그하거나 5ms 단위로 옮길 수 있어. Shift+드래그로 라벨을 건드리지 않고 타임라인을 이동해. 이동하거나 확대할 때도 라벨 레인과 스펙트로그램은 같은 시간축을 써.
